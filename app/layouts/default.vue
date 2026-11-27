@@ -8,8 +8,8 @@
 	] as const;
 
 	const additionalSections = [
-		{ label: 'Архив', to: { name: 'archive' }, exact: true },
-		{ label: 'Корзина', to: { name: 'trash' }, exact: true },
+		{ label: 'Архив', to: { name: 'archive' } },
+		{ label: 'Корзина', to: { name: 'trash' } },
 	];
 
 	const route = useRoute();
@@ -44,39 +44,13 @@
 						{{ section.label }}
 					</NuxtLink>
 				</li>
+				<li><LayoutActions /></li>
 			</ul>
 		</nav>
 
 		<div class="relative min-w-0 flex-1">
 			<div class="absolute top-2 right-2 z-10 md:hidden">
-				<UDropdownMenu
-					:items="additionalSections"
-					:content="{ align: 'end', sideOffset: 4 }"
-					:ui="{
-						item: 'aria-[current=page]:font-semibold aria-[current=page]:text-primary aria-[current=page]:before:bg-primary/10 data-highlighted:ring-2 data-highlighted:ring-primary data-highlighted:ring-inset',
-					}"
-					:portal="false"
-				>
-					<UButton
-						aria-label="Дополнительные разделы"
-						:color="isAdditionalSection ? 'primary' : 'neutral'"
-						:variant="isAdditionalSection ? 'soft' : 'ghost'"
-						class="size-11 justify-center focus-visible:outline-2 focus-visible:outline-primary"
-					>
-						<svg
-							class="size-5"
-							xmlns="http://www.w3.org/2000/svg"
-							viewBox="0 0 24 24"
-							aria-hidden="true"
-							focusable="false"
-							fill="currentColor"
-						>
-							<circle cx="5" cy="12" r="1.5" />
-							<circle cx="12" cy="12" r="1.5" />
-							<circle cx="19" cy="12" r="1.5" />
-						</svg>
-					</UButton>
-				</UDropdownMenu>
+				<LayoutActions :sections="additionalSections" :section-active="isAdditionalSection" />
 			</div>
 
 			<main
