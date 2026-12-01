@@ -1,0 +1,1 @@
+ALTER TABLE `login_codes` ADD `last_requested_at` integer DEFAULT 0 NOT NULL;

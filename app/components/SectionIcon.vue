@@ -10,14 +10,15 @@
 			'M13 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5M3 8h4m-4 4h4m-4 4h4m4-4 1-3 6-6 2 2-6 6-3 1Z',
 	};
 
-	defineProps<{ name: keyof typeof paths }>();
+	defineProps<{ name: keyof typeof paths; menu?: boolean }>();
 </script>
 
 <template>
 	<svg
-		class="size-4 shrink-0 md:size-[1.125rem]"
+		:class="menu ? 'size-5' : 'size-4 md:size-[1.125rem]'"
+		class="shrink-0"
 		xmlns="http://www.w3.org/2000/svg"
-		viewBox="0 0 24 24"
+		:viewBox="menu && name === 'notes' ? '1 1 22 22' : '0 0 24 24'"
 		aria-hidden="true"
 		focusable="false"
 		fill="none"
