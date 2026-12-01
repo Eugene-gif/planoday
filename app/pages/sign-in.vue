@@ -1,13 +1,35 @@
 <script setup lang="ts">
 	definePageMeta({ layout: false });
 	useSeoMeta({ title: 'Вход и регистрация · Planoday' });
+	useHead({
+		htmlAttrs: { class: 'bg-muted dark:bg-neutral-950' },
+		bodyAttrs: { class: 'bg-muted dark:bg-neutral-950' },
+	});
+	const { isDark } = usePlanodayTheme();
+	const mounted = ref(false);
+	onMounted(() => {
+		mounted.value = true;
+	});
 </script>
 
 <template>
 	<main
-		class="mx-auto grid min-h-dvh w-full max-w-3xl content-start gap-12 px-5 py-6 md:gap-24 md:px-8 md:py-10"
+		class="grid min-h-dvh justify-items-center bg-muted px-[clamp(1rem,5vw,3rem)] py-8 md:place-items-center md:py-[clamp(1rem,5vw,3rem)] dark:bg-neutral-950"
 	>
-		<p class="text-2xl font-semibold tracking-tight text-highlighted">Planoday</p>
-		<AuthLoginForm class="mx-auto w-full max-w-80" />
+		<div
+			class="relative grid w-full max-w-md gap-[1.125rem] self-start rounded-[0.75rem] border border-[#d5deea] bg-default p-[clamp(1.25rem,5vw,2rem)] shadow-sm md:gap-7 md:self-center dark:rounded-xl dark:border-muted"
+		>
+			<UColorModeButton
+				variant="ghost"
+				square
+				:aria-label="mounted && isDark ? 'Включить светлую тему' : 'Включить тёмную тему'"
+				class="absolute top-2.5 right-2.5 size-11 cursor-pointer justify-center text-toned"
+			/>
+			<header class="grid justify-items-center gap-[0.35rem] text-center">
+				<PlanodayLogo />
+				<p class="text-sm/[1.3] text-toned">Простой план для сложных дел.</p>
+			</header>
+			<AuthLoginForm />
+		</div>
 	</main>
 </template>

@@ -85,11 +85,11 @@ function appDirectory(): string {
 
 export function getDatabase(event: Parameters<typeof useRuntimeConfig>[0]): Promise<Database> {
 	const { databasePath } = useRuntimeConfig(event);
-	database ??= openDatabase(resolve(appDirectory(), databasePath || '../DB/planoday.sqlite')).catch(
-		(error) => {
-			database = undefined;
-			throw error;
-		},
-	);
+	if (!databasePath.trim()) throw new Error('NUXT_DATABASE_PATH must be set');
+
+	database ??= openDatabase(resolve(appDirectory(), databasePath)).catch((error) => {
+		database = undefined;
+		throw error;
+	});
 	return database;
 }

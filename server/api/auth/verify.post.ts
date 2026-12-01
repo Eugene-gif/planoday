@@ -1,4 +1,4 @@
-import { safeAuthReturnTo } from '#shared/auth';
+import { safeAuthReturnTo, type AuthSignInResult } from '#shared/auth';
 import { generateSessionToken, sessionHash } from '../../auth/credentials';
 import {
 	assertSameOrigin,
@@ -28,5 +28,9 @@ export default defineEventHandler(async (event) => {
 	}
 
 	writeSessionCookie(event, token);
-	return { user: verification.user, redirectTo: safeAuthReturnTo(returnTo) };
+	return {
+		user: verification.user,
+		redirectTo: safeAuthReturnTo(returnTo),
+		accountCreated: verification.accountCreated,
+	} satisfies AuthSignInResult;
 });

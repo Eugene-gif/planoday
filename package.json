@@ -8,7 +8,8 @@
     "lint": "eslint .",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "db:studio": "drizzle-kit studio --host=127.0.0.1"
   },
   "dependencies": {
     "@aws-sdk/client-sesv2": "^3.1178.0",

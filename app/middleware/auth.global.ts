@@ -1,4 +1,4 @@
-export default defineNuxtRouteMiddleware(async (to) => {
+export default defineNuxtRouteMiddleware(async (to, from) => {
 	if (to.name !== 'sign-in' && !requiresAuth(to)) {
 		return;
 	}
@@ -10,7 +10,12 @@ export default defineNuxtRouteMiddleware(async (to) => {
 	const nuxt = useNuxtApp();
 	const { user, checked, refreshSession } = useAuth();
 
-	if (import.meta.server || !(nuxt.isHydrating && nuxt.payload.serverRendered)) {
+	const returningToSignIn =
+		to.name === 'sign-in' && requiresAuth(from) && checked.value && !user.value;
+	if (
+		import.meta.server ||
+		(!returningToSignIn && !(nuxt.isHydrating && nuxt.payload.serverRendered))
+	) {
 		await refreshSession();
 	}
 

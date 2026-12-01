@@ -3,6 +3,12 @@ export interface AuthUser {
 	email: string;
 }
 
+export interface AuthSignInResult {
+	user: AuthUser;
+	redirectTo: string;
+	accountCreated: boolean;
+}
+
 const sections = new Set([
 	'/today',
 	'/inbox',
@@ -11,6 +17,7 @@ const sections = new Set([
 	'/notes',
 	'/archive',
 	'/trash',
+	'/profile',
 ]);
 
 export function safeAuthReturnTo(input: unknown): string {

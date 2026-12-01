@@ -1,4 +1,4 @@
-import type { AuthUser } from '#shared/auth';
+import type { AuthSignInResult, AuthUser } from '#shared/auth';
 
 type AuthSession = {
 	user: AuthUser | null;
@@ -19,6 +19,7 @@ export function useAuth() {
 	const requestFetch = useRequestFetch();
 	const requestEvent = useRequestEvent();
 	const router = useRouter();
+	const toast = useToast();
 
 	async function refreshSession() {
 		const requestRevision = revision.value;
@@ -44,13 +45,19 @@ export function useAuth() {
 	}
 
 	async function signIn(email: string, code: string, returnTo: string) {
-		const response = await $fetch<{ user: AuthUser; redirectTo: string }>('/api/auth/verify', {
+		const response = await $fetch<AuthSignInResult>('/api/auth/verify', {
 			method: 'POST',
 			body: { email, code, returnTo },
 		});
 		revision.value += 1;
 		session.value = { user: response.user, checked: true };
 		await router.replace(response.redirectTo);
+
+		toast.add({ title: 'Вы вошли в Planoday', color: 'success', icon: 'i-lucide-check' });
+		if (response.accountCreated) {
+			// The top-center toaster places the newest notification above the others.
+			toast.add({ title: 'Аккаунт создан', color: 'success', icon: 'i-lucide-check' });
+		}
 	}
 
 	async function logout() {

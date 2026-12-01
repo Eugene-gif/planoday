@@ -28,7 +28,7 @@ type CodeReservation =
 	| NewCode
 	| { retryAfter: number; error: 'CODE_COOLDOWN' | 'CODE_RATE_LIMITED' };
 type CodeVerification =
-	| { user: AuthUser }
+	| { user: AuthUser; accountCreated: boolean }
 	| { error: 'CODE_INCORRECT'; attemptsLeft: number }
 	| { error: 'CODE_UNAVAILABLE'; attemptsLeft?: undefined };
 
@@ -181,6 +181,7 @@ export function verifyLoginCode(
 			tx.update(loginCodes).set({ invalidated: true }).where(eq(loginCodes.email, email)).run();
 
 			let user = tx.select().from(users).where(eq(users.email, email)).get();
+			const accountCreated = !user;
 			if (!user) {
 				user = { id: randomUUID(), email };
 				tx.insert(users).values(user).run();
@@ -191,7 +192,7 @@ export function verifyLoginCode(
 				.values({ tokenHash, userId: user.id, expiresAt: now + sessionLifetimeSeconds * 1000 })
 				.run();
 
-			return { user: { id: user.id, email: user.email } };
+			return { user: { id: user.id, email: user.email }, accountCreated };
 		},
 		{ behavior: 'immediate' },
 	);

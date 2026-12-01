@@ -1,92 +1,125 @@
 <script setup lang="ts">
-	defineProps<{
-		sections?: { label: string; to: { name: string } }[];
-		sectionActive?: boolean;
+	const props = defineProps<{
+		overflowSections: readonly {
+			label: string;
+			to: string;
+			icon: 'habits' | 'notes';
+		}[];
+		secondarySections: readonly { label: string; to: string; icon: string }[];
 	}>();
 
-	const themes = [
-		{ label: 'Как в системе', value: 'system' },
-		{ label: 'Светлая', value: 'light' },
-		{ label: 'Тёмная', value: 'dark' },
-	];
-	const colorMode = useColorMode();
-	const themeId = useId();
-	const { logout } = useAuth();
-	const leaving = ref(false);
-	const logoutError = ref('');
-
-	async function leave() {
-		leaving.value = true;
-		logoutError.value = '';
-		try {
-			await logout();
-		} catch {
-			logoutError.value = 'Не удалось выйти. Проверьте подключение и попробуйте ещё раз.';
-		} finally {
-			leaving.value = false;
-		}
-	}
+	const route = useRoute();
+	const activePath = computed(() => route.path.replace(/\/$/u, ''));
+	const activeOverflow = computed(() =>
+		props.overflowSections.find((section) => section.to === activePath.value),
+	);
+	const secondaryActive = computed(() =>
+		props.secondarySections.some((section) => section.to === activePath.value),
+	);
 </script>
 
 <template>
-	<UPopover
-		:content="sections ? { align: 'end' } : { side: 'top', align: 'start' }"
-		:ui="{ content: 'w-52 p-2' }"
-	>
-		<UButton
-			v-if="sections"
-			aria-label="Дополнительные разделы и настройки"
-			:color="sectionActive ? 'primary' : 'neutral'"
-			:variant="sectionActive ? 'soft' : 'ghost'"
-			class="size-11 justify-center focus-visible:outline-2 focus-visible:outline-primary"
+	<div class="ml-0.5 w-[3.125rem] shrink-0 border-l border-shell-border pl-0.5 md:hidden">
+		<UPopover
+			:content="{ side: 'top', align: 'end', sideOffset: 10 }"
+			:ui="{
+				content:
+					'z-20 w-56 max-w-[calc(100vw-1.75rem)] max-h-(--reka-popover-content-available-height) overflow-y-auto rounded-lg bg-white p-1 dark:bg-elevated dark:shadow-lg dark:shadow-black/40 dark:ring-accented',
+			}"
 		>
-			<svg
-				class="size-5"
-				xmlns="http://www.w3.org/2000/svg"
-				viewBox="0 0 24 24"
-				aria-hidden="true"
-				focusable="false"
-				fill="currentColor"
-			>
-				<circle cx="5" cy="12" r="1.5" />
-				<circle cx="12" cy="12" r="1.5" />
-				<circle cx="19" cy="12" r="1.5" />
-			</svg>
-		</UButton>
-		<UButton v-else color="neutral" variant="ghost" class="min-h-11 w-full px-3">
-			Настройки
-		</UButton>
+			<UButton
+				color="neutral"
+				variant="ghost"
+				icon="i-lucide-ellipsis"
+				aria-label="Ещё"
+				:ui="{ leadingIcon: 'size-5' }"
+				:class="{
+					'more-active': secondaryActive,
+					'more-active-notes': activeOverflow?.icon === 'notes',
+					'more-active-habits': activeOverflow?.icon === 'habits',
+				}"
+				class="min-h-[3.375rem] w-full justify-center px-0 text-muted focus-visible:outline-primary enabled:cursor-pointer"
+			/>
 
-		<template #content="{ close }">
-			<div class="grid gap-2" aria-label="Настройки Planoday">
-				<ul v-if="sections" class="grid gap-1 border-b border-default pb-2">
-					<li v-for="section in sections" :key="section.to.name">
-						<NuxtLink
-							:to="section.to"
-							class="flex min-h-10 items-center rounded-md px-2 hover:bg-elevated focus-visible:ring-2 focus-visible:ring-primary aria-[current=page]:bg-primary/10 aria-[current=page]:font-semibold aria-[current=page]:text-primary"
-							@click="close"
-						>
+			<template #content="{ close }">
+				<ul class="grid" aria-label="Дополнительные разделы Planoday">
+					<li
+						v-for="section in overflowSections"
+						:key="section.to"
+						class="overflow-section"
+						:class="`overflow-${section.icon}`"
+					>
+						<NuxtLink :to="section.to" class="popover-item" @click="close">
+							<SectionIcon :name="section.icon" menu />
+							{{ section.label }}
+						</NuxtLink>
+					</li>
+					<li v-for="section in secondarySections" :key="section.to">
+						<NuxtLink :to="section.to" class="popover-item" @click="close">
+							<UIcon :name="section.icon" class="size-5 shrink-0" aria-hidden="true" />
 							{{ section.label }}
 						</NuxtLink>
 					</li>
 				</ul>
-				<div class="grid gap-1">
-					<label :for="themeId" class="px-2 text-sm font-medium">Тема</label>
-					<UiSelect :id="themeId" v-model="colorMode.preference" :items="themes" />
-				</div>
-				<UiButton
-					color="neutral"
-					variant="ghost"
-					:loading="leaving"
-					:disabled="leaving"
-					@click="leave"
-				>
-					Выйти
-				</UiButton>
-				<p v-if="logoutError" role="alert" class="px-2 text-sm text-error">
-					{{ logoutError }}
-				</p>
-			</div>
-		</template>
-	</UPopover>
+			</template>
+		</UPopover>
+	</div>
 </template>
+
+<style scoped>
+	.popover-item {
+		display: flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.625rem;
+		padding-inline: 0.625rem;
+		border-radius: var(--ui-radius);
+		color: var(--ui-text);
+		font-size: 0.9375rem;
+	}
+
+	.popover-item:hover {
+		background-color: var(--ui-bg-elevated);
+	}
+
+	.dark .popover-item:hover {
+		background-color: color-mix(in oklab, var(--ui-bg-accented) 60%, transparent);
+	}
+
+	.popover-item:focus-visible {
+		outline: 2px solid var(--ui-primary);
+		outline-offset: -2px;
+	}
+
+	.popover-item[aria-current='page'],
+	.more-active {
+		background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+		color: var(--ui-primary);
+	}
+
+	.overflow-section {
+		display: none;
+	}
+
+	@media (width < 22.5rem) {
+		.overflow-notes {
+			display: list-item;
+		}
+
+		.more-active-notes {
+			background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+			color: var(--ui-primary);
+		}
+	}
+
+	@media (width < 20rem) {
+		.overflow-habits {
+			display: list-item;
+		}
+
+		.more-active-habits {
+			background-color: color-mix(in srgb, var(--ui-primary) 10%, transparent);
+			color: var(--ui-primary);
+		}
+	}
+</style>
